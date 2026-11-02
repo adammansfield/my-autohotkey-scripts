@@ -35,6 +35,7 @@ global WhisperingWinTitle := "ahk_exe whispering.exe"
 #HotIf WinActive(T3CodeWinTitle)
 ^Space:: WhisperingHandleCtrlSpacePushToTalkForT3Code() ; Do not allow hotkey passthrough as releasing Ctrl-Space in T3Code does nothing so Whispering cannot know when push-to-talk stops.
 XButton2:: WhisperingHandleMouseForwardToggleTalkForT3Code() ; Do not allow passthrough so T3 Code does not navigate forward.
+XButton1:: Send("{Enter}") ; Send the reviewed transcript. Do not allow passthrough so T3 Code does not navigate back.
 #HotIf !WinActive(T3CodeWinTitle) && !WinActive(WhisperingWinTitle)
 ~^Space:: WhisperingHandleCtrlSpacePushToTalk() ; Allow hotkey passthrough (~) for Whispering to detect hotkey.
 #HotIf
