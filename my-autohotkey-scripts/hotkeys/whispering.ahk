@@ -76,9 +76,7 @@ WhisperingHandleCtrlShiftSpaceToggleTalk() {
     ToolTip("Transcribed [whispering.ahk] ")
     Send("^v") ; Whispering `Paste transcript at cursor` does not work in some programs.
     SoundBeep(430, 85)
-    if (WinActive(T3CodeWinTitle)) {
-        Send("{Enter}") ; Send enter for toggle to talk (use toggle as a full prompt)
-    }
+    ;Send("{Enter}") ; Do not send enter for toggle to talk (review the transcript before sending)
     Sleep(1000)
     ToolTip()
 }
