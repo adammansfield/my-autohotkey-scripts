@@ -34,6 +34,7 @@ global WhisperingWinTitle := "ahk_exe whispering.exe"
 ; version must be explicitly disabled while T3 Code or Whispering is active or both handlers can run.
 #HotIf WinActive(T3CodeWinTitle)
 ^Space:: WhisperingHandleCtrlSpacePushToTalkForT3Code() ; Do not allow hotkey passthrough as releasing Ctrl-Space in T3Code does nothing so Whispering cannot know when push-to-talk stops.
+XButton2:: WhisperingHandleMouseForwardToggleTalkForT3Code() ; Do not allow passthrough so T3 Code does not navigate forward.
 #HotIf !WinActive(T3CodeWinTitle) && !WinActive(WhisperingWinTitle)
 ~^Space:: WhisperingHandleCtrlSpacePushToTalk() ; Allow hotkey passthrough (~) for Whispering to detect hotkey.
 #HotIf
@@ -75,6 +76,47 @@ WhisperingHandleCtrlShiftSpaceToggleTalk() {
 
     ToolTip("Transcribed [whispering.ahk] ")
     Send("^v") ; Whispering `Paste transcript at cursor` does not work in some programs.
+    SoundBeep(430, 85)
+    ;Send("{Enter}") ; Do not send enter for toggle to talk (review the transcript before sending)
+    Sleep(1000)
+    ToolTip()
+}
+
+; Use the mouse Forward button as a Whispering Toggle hotkey in T3 Code, with the same tooltip, fast sounds, and reliable pasting.
+; Whispering cannot see the mouse button, so send its Ctrl-Shift-Space Toggle recording shortcut to start and stop recording.
+; Assumes Whispering has: Ctrl-Shift-Space as Toggle recording, Copy transcript to clipboard, and `disabled Paste transcript at cursor`
+WhisperingHandleMouseForwardToggleTalkForT3Code() {
+    if (!WinExist(WhisperingWinTitle)) {
+        Tooltip("ERROR: Whispering is not running so start it and try again.")
+        Sleep(2000)
+        Tooltip()
+        return
+    }
+
+    Send("^+{Space}") ; Start recording. The ~^+Space hotkey ignores this because the script sent it.
+
+    ; Wait for the Forward button to release to detect when it is pressed again.
+    KeyWait("XButton2")
+
+    ToolTip("Preparing... [whispering.ahk:t3code]")
+    A_Clipboard := "" ; Clear clipboard so we can use ClipWait to wait for data to appear.
+    Sleep(300) ; Whispering is ready faster than the sound it plays so use SoundBeep since it's quicker.
+    SoundBeep(320, 70) ; Use SoundBeep because it's much faster than playing audio files.
+
+    ToolTip("Listening... (Mouse Forward to stop) [whispering.ahk:t3code]")
+    KeyWait("XButton2", "D")
+    Send("^+{Space}") ; Stop recording
+
+    ToolTip("Transcribing... [whispering.ahk:t3code]")
+    if (!ClipWait(10, 0)) {
+        ToolTip("ERROR: Timed out waiting for transcript [whispering.ahk:t3code]")
+        Sleep(2000)
+        ToolTip()
+        return
+    }
+
+    ToolTip("Transcribed [whispering.ahk:t3code] ")
+    Send("^v") ; Whispering `Paste transcript at cursor` does not work in T3 Code.
     SoundBeep(430, 85)
     ;Send("{Enter}") ; Do not send enter for toggle to talk (review the transcript before sending)
     Sleep(1000)
