@@ -115,7 +115,7 @@ OneNoteLogMonat() {
 
     brezel := "{U+1F968}" ; 🥨 Brezel
     dankbar := "{U+1F64F}" ; 🙏 Person with Folded Hands
-    gear := "{U+2699}" ; ⚙  Gear
+    gear := "{U+2699}{U+FE0F}" ; ⚙️ Gear
     star := "{U+2B50}" ; ⭐ Star
     nbSpace := "{U+00A0}" ; Non-Breaking Space
 
