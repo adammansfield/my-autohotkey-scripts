@@ -13,10 +13,12 @@ ConvertToTasks(text, html := "") {
     return ConvertWorkItemLinksToTasks(text)
 }
 
-; Unchecks each Markdown task and prefixes it with the ⚙️ (arbeit) task category.
+; Unchecks each Markdown task and prefixes each top-level task with the ⚙️ (arbeit) task category.
+; Indented subtasks are left without the category, and any ⚙️ already on them is removed.
 ResetTasksAsWorkTasks(text) {
     gear := Chr(0x2699) Chr(0xFE0F)
-    return RegExReplace(text, "m)^([ \t]*[-*+] )\[[^\]]\] (?:\x{2699}\x{FE0F}? )?", "$1[ ] " gear " ")
+    text := RegExReplace(text, "m)^([ \t]+[-*+] )\[[^\]]\] (?:\x{2699}\x{FE0F}? )?", "$1[ ] ")
+    return RegExReplace(text, "m)^([-*+] )\[[^\]]\] (?:\x{2699}\x{FE0F}? )?", "$1[ ] " gear " ")
 }
 
 ; Converts each work item link line into an unchecked Markdown task, dropping the trailing tags such as
