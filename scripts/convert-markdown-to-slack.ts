@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 
 const args = process.argv.slice(2);
 
-type TaskState = "todo" | "attention" | "scheduled" | "inProgress" | "done";
+type TaskState = "todo" | "attention" | "scheduled" | "handedOff" | "inProgress" | "done";
 
 type ParsedTaskLine = {
   indent: number;
@@ -58,7 +58,7 @@ function convertMarkdownTasksToSlack(markdown: string): string {
 }
 
 function parseTaskLine(line: string): ParsedTaskLine | null {
-  const match = /^(\s*)-\s+\[( |o|!|<|x|X|\/)\]\s+(.*)$/.exec(line);
+  const match = /^(\s*)-\s+\[( |o|!|<|>|x|X|\/)\]\s+(.*)$/.exec(line);
   if (!match) {
     return null;
   }
@@ -91,6 +91,10 @@ function parseTaskState(stateMarker: string): TaskState {
     return "scheduled";
   }
 
+  if (stateMarker === ">") {
+    return "handedOff";
+  }
+
   return "done";
 }
 
@@ -102,6 +106,8 @@ function taskStateToSlack(state: TaskState): string {
       return "🟨";
     case "scheduled":
       return "📅";
+    case "handedOff":
+      return "🏈";
     case "inProgress":
       return "🟦";
     case "done":

@@ -313,6 +313,7 @@ OneNoteLogStandups() {
     ; - [x] -> ✅ done
     ; - [!] -> 🟨 blocked / on-hold / attention
     ; - [<] -> 📅 postponed / rescheduled
+    ; - [>] -> 🏈 handed off / delegated
 
     ;cancelled := "{U+274C}" ; ❌
     done := "{U+2705}" ; ✅
@@ -320,6 +321,7 @@ OneNoteLogStandups() {
     todo := "{U+2B1C}" ; ⬜
     blocked := "{U+1F7E8}" ; 🟨
     postponed := "{U+1F4C5}" ; 📅
+    handedoff := "{U+1F3C8}" ; 🏈
 
     markdownBar := "---------------------------------------------------------------"
 
@@ -405,6 +407,7 @@ OneNoteLogStandups() {
                 DelayedSend("  " done " done", textDelay)
                 DelayedSend("  " blocked " blocked", textDelay)
                 DelayedSend("  " postponed " postponed", textDelay)
+                DelayedSend("  " handedoff " handed off", textDelay)
                 DelayedSend("{Enter}", whitespaceDelay)
                 DelayedSend("{Enter}", whitespaceDelay)
             }
