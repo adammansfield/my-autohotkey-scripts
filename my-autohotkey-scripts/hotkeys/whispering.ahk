@@ -50,6 +50,7 @@ WhisperingHandleCtrlShiftSpaceToggleTalk() {
         Tooltip("ERROR: Whispering is not running so start it and try again.")
         WhisperingErrorBeep()
         Sleep(2000)
+        Tooltip()
         return
     }
 
