@@ -43,7 +43,7 @@ XButton1:: Send("{Enter}") ; Send the reviewed transcript. Do not allow passthro
 
 ; Enhance the Whispering Toggle hotkey by adding tooltip, fast sounds, and reliable pasting.
 ; Whispering can properly detect Ctrl+Shift+Space press and release in most programs, but in some programs it cannot paste.
-; The audio cues in Whispering are also delayed so use a native SoundBeep for instant sounds to line up when listening or finished transcribing.
+; The audio cues in Whispering are also delayed so show a tooltip once listening and use a native SoundBeep for an instant sound when finished transcribing.
 ; Assumes Whispering has: Ctrl-Shift-Space as Toggle recording, Copy transcript to clipboard, and `disabled Paste transcript at cursor`
 WhisperingHandleCtrlShiftSpaceToggleTalk() {
     if (!WinExist(WhisperingWinTitle)) {
@@ -57,10 +57,8 @@ WhisperingHandleCtrlShiftSpaceToggleTalk() {
     KeyWait("Shift")
     KeyWait("Space")
 
-    ToolTip("Preparing... [whispering.ahk]")
     A_Clipboard := "" ; Clear clipboard so we can use ClipWait to wait for data to appear.
-    Sleep(300) ; Whispering is ready faster than the sound it plays so use SoundBeep since it's quicker.
-    SoundBeep(320, 70) ; Use SoundBeep because it's much faster than playing audio files.
+    Sleep(250) ; Wait for Whispering to be ready; the Listening tooltip is the cue to start talking.
 
     ToolTip("Listening... (Ctrl+Shift+Shift to stop) [whispering.ahk]")
     KeyWait("Ctrl", "D")
@@ -83,7 +81,7 @@ WhisperingHandleCtrlShiftSpaceToggleTalk() {
     ToolTip()
 }
 
-; Use the mouse Forward button as a Whispering Toggle hotkey in T3 Code, with the same tooltip, fast sounds, and reliable pasting.
+; Use the mouse Forward button as a Whispering Toggle hotkey in T3 Code, with the same tooltip, fast sound, and reliable pasting.
 ; Whispering cannot see the mouse button, so send its Ctrl-Shift-Space Toggle recording shortcut to start and stop recording.
 ; Assumes Whispering has: Ctrl-Shift-Space as Toggle recording, Copy transcript to clipboard, and `disabled Paste transcript at cursor`
 WhisperingHandleMouseForwardToggleTalkForT3Code() {
@@ -99,10 +97,8 @@ WhisperingHandleMouseForwardToggleTalkForT3Code() {
     ; Wait for the Forward button to release to detect when it is pressed again.
     KeyWait("XButton2")
 
-    ToolTip("Preparing... [whispering.ahk:t3code]")
     A_Clipboard := "" ; Clear clipboard so we can use ClipWait to wait for data to appear.
-    Sleep(300) ; Whispering is ready faster than the sound it plays so use SoundBeep since it's quicker.
-    SoundBeep(320, 70) ; Use SoundBeep because it's much faster than playing audio files.
+    Sleep(250) ; Wait for Whispering to be ready; the Listening tooltip is the cue to start talking.
 
     ToolTip("Listening... (Mouse Forward to stop) [whispering.ahk:t3code]")
     KeyWait("XButton2", "D")
@@ -126,7 +122,7 @@ WhisperingHandleMouseForwardToggleTalkForT3Code() {
 
 ; Enhance the Whispering Push-to-talk hotkey by adding tooltip, fast sounds, and reliable pasting.
 ; Whispering can properly detect Ctrl+Space press and release in most programs, but in some programs it cannot paste.
-; The audio cues in Whispering are also delayed so use a native SoundBeep for instant sounds to line up when listening or finished transcribing.
+; The audio cues in Whispering are also delayed so show a tooltip once listening and use a native SoundBeep for an instant sound when finished transcribing.
 ; Assumes Whispering has: Ctrl-Space as Push-to-talk, Copy transcript to clipboard, and `disabled Paste transcript at cursor`
 WhisperingHandleCtrlSpacePushToTalk() {
     if (!WinExist(WhisperingWinTitle)) {
@@ -138,10 +134,8 @@ WhisperingHandleCtrlSpacePushToTalk() {
         return
     }
 
-    ToolTip("Preparing... [whispering.ahk]")
     A_Clipboard := "" ; Clear clipboard so we can use ClipWait to wait for data to appear.
-    Sleep(300) ; Whispering is ready faster than the sound it plays.
-    SoundBeep(320, 70) ; Use SoundBeep because it's much faster than playing audio files.
+    Sleep(250) ; Wait for Whispering to be ready; the Listening tooltip is the cue to start talking.
 
     ToolTip("Listening... (Release Ctrl+Space to stop) [whispering.ahk]")
     KeyWait("Ctrl")
@@ -166,7 +160,7 @@ WhisperingHandleCtrlSpacePushToTalk() {
 ; Handle the entire push-to-talk start, stop, and pasting of the transcription into T3 Code for Whispering.
 ; Whispering cannot properly detect Ctrl+Space release in T3 Code, so it cannot know when push-to-talk stops.
 ; Whispering also cannot paste the transcription into T3 Code.
-; The audio cues in Whispering are also delayed so use a native SoundBeep for instant sounds to line up when listening or finished transcribing.
+; The audio cues in Whispering are also delayed so show a tooltip once listening and use a native SoundBeep for an instant sound when finished transcribing.
 ; Assumes Whispering has: Ctrl-Shift-Space as Toggle recording, Copy transcript to clipboard, and `disabled Paste transcript at cursor`
 WhisperingHandleCtrlSpacePushToTalkForT3Code() {
     if (!WinExist(WhisperingWinTitle)) {
@@ -185,10 +179,8 @@ WhisperingHandleCtrlSpacePushToTalkForT3Code() {
         WinActivate(WhisperingWinTitle)
         Send("{Ctrl Down}{Space Down}") ; Send Ctrl-Space down to the Whispering window
 
-        ToolTip("Preparing... [whispering.ahk:t3code]")
         A_Clipboard := "" ; Clear clipboard so we can use ClipWait to wait for data to appear.
-        Sleep(300) ; Whispering is ready faster than the sound it plays.
-        SoundBeep(320, 70) ; Use SoundBeep because it's much faster than playing audio files.
+        Sleep(250) ; Wait for Whispering to be ready; the Listening tooltip is the cue to start talking.
 
         ToolTip("Listening... (Release Ctrl+Space to stop) [whispering.ahk:t3code]")
         KeyWait("Ctrl")
