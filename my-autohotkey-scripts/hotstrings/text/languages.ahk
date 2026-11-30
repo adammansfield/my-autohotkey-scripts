@@ -50,7 +50,7 @@
 ; Portugiesisch
 :*?b0cx:pbitte;:: CtrlBackspaceThenSend("por favor", 2) ; por favor
 :*?b0cx:pdanke;:: CtrlBackspaceThenSend("obrigado", 2) ; obrigado
-:*?b0cx:pgerne;:: CtrlBackspaceThenSend("n{U+00E3}o h{U+00E1} de qu{U+00EA}", 2) ; não há de quê
+:*?b0cx:pgerne;:: CtrlBackspaceThenSend("com todo o gosto", 2) ; com todo o gosto
 :*?b0cx:pgerngeschehen;:: CtrlBackspaceThenSend("de nada", 2) ; de nada
 :*?b0cx:pgut;:: CtrlBackspaceThenSend("bom", 2) ; bom
 :*?b0cx:pgutenabend;:: CtrlBackspaceThenSend("boa noite", 2) ; boa noite
