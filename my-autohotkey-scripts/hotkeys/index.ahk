@@ -13,4 +13,3 @@
 #Include t3code.ahk
 #Include tasks.ahk
 #Include vim.ahk
-#Include whispering.ahk
