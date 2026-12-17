@@ -29,12 +29,13 @@
 
 global T3CodeWinTitle := "T3 Code \("
 global WhisperingWinTitle := "ahk_exe whispering.exe"
+global WhisperingT3CodeBusy := false ; True while a T3 Code handler is recording or waiting for its transcript.
 
 ; In AHK, ^Space and ~^Space are technically different hotkeys, so the passthrough
 ; version must be explicitly disabled while T3 Code or Whispering is active or both handlers can run.
 #HotIf WinActive(T3CodeWinTitle)
-^Space:: WhisperingHandleCtrlSpacePushToTalkForT3Code() ; Do not allow hotkey passthrough as releasing Ctrl-Space in T3Code does nothing so Whispering cannot know when push-to-talk stops.
-XButton2:: WhisperingHandleMouseForwardToggleTalkForT3Code() ; Do not allow passthrough so T3 Code does not navigate forward.
+^Space:: WhisperingRunExclusiveForT3Code(WhisperingHandleCtrlSpacePushToTalkForT3Code) ; Do not allow hotkey passthrough as releasing Ctrl-Space in T3Code does nothing so Whispering cannot know when push-to-talk stops.
+XButton2:: WhisperingRunExclusiveForT3Code(WhisperingHandleMouseForwardToggleTalkForT3Code) ; Do not allow passthrough so T3 Code does not navigate forward.
 XButton1:: Send("{Enter}") ; Send the reviewed transcript. Do not allow passthrough so T3 Code does not navigate back.
 #HotIf !WinActive(T3CodeWinTitle) && !WinActive(WhisperingWinTitle)
 ~^Space:: WhisperingHandleCtrlSpacePushToTalk() ; Allow hotkey passthrough (~) for Whispering to detect hotkey.
@@ -171,6 +172,23 @@ WhisperingHandleCtrlSpacePushToTalkForT3Code() {
     }
 
     WhisperingPasteTranscript(recordingStartTick, "[whispering.ahk:t3code]", windowId) ; Do not send enter for push-to-talk (use push-to-talk as an in-line editor)
+}
+
+; Run a T3 Code Whispering handler unless another one is still recording or waiting for its transcript.
+; #MaxThreadsPerHotkey only stops the same hotkey from overlapping; a different hotkey would interrupt the
+; running handler and send extra start or stop shortcuts, so Whispering would no longer be recording when expected.
+WhisperingRunExclusiveForT3Code(handler) {
+    global WhisperingT3CodeBusy
+    if (WhisperingT3CodeBusy) {
+        return
+    }
+
+    WhisperingT3CodeBusy := true
+    try {
+        handler()
+    } finally {
+        WhisperingT3CodeBusy := false
+    }
 }
 
 ; Wait for Whispering to copy the transcript to the clipboard, then paste it.
