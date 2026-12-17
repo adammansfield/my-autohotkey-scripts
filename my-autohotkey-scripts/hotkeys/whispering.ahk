@@ -27,7 +27,7 @@
 ; **Windows Settings / Notifications / Whispering:**
 ;   - [ ] On (disabled)
 
-global T3CodeWinTitle := "T3 Code \("
+global T3CodeWinTitle := "ahk_exe T3 Code \(Beta\)\.exe" ; Match by exe: window titles are "<project> / <thread>" without the app name.
 global WhisperingWinTitle := "ahk_exe whispering.exe"
 global WhisperingT3CodeBusy := false ; True while a T3 Code handler is recording or waiting for its transcript.
 
