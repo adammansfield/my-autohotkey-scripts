@@ -84,20 +84,24 @@ WhisperingHandleMouseForwardToggleTalkForT3Code() {
         return
     }
 
+    windowId := WinExist("A")
     recordingStartTick := A_TickCount
     Send("^+{Space}") ; Start recording. The ~^+Space hotkey ignores this because the script sent it.
 
     ; Wait for the Forward button to release to detect when it is pressed again.
     KeyWait("XButton2")
 
-    A_Clipboard := "" ; Clear clipboard so we can use ClipWait to wait for data to appear.
-    Sleep(250) ; Wait for Whispering to be ready; the Listening tooltip is the cue to start talking.
+    ; Wait for Whispering to be ready; the Listening tooltip is the cue to start talking.
+    ; Use a timed wait instead of Sleep so a quick second press still stops recording.
+    if (!KeyWait("XButton2", "D T0.25")) {
+        ToolTip("Listening... (Mouse Forward to stop) [whispering.ahk:t3code]")
+        KeyWait("XButton2", "D")
+    }
 
-    ToolTip("Listening... (Mouse Forward to stop) [whispering.ahk:t3code]")
-    KeyWait("XButton2", "D")
+    A_Clipboard := "" ; Clear clipboard just before stopping so ClipWait cannot pick up anything copied while recording.
     Send("^+{Space}") ; Stop recording
 
-    WhisperingPasteTranscript(recordingStartTick, "[whispering.ahk:t3code]") ; Do not send enter for toggle to talk (review the transcript before sending)
+    WhisperingPasteTranscript(recordingStartTick, "[whispering.ahk:t3code]", windowId) ; Do not send enter for toggle to talk (review the transcript before sending)
 }
 
 ; Enhance the Whispering Push-to-talk hotkey by adding tooltip, error sounds, and reliable pasting.
@@ -142,6 +146,8 @@ WhisperingHandleCtrlSpacePushToTalkForT3Code() {
         return
     }
 
+    windowId := WinExist("A") ; Return to this T3 Code window rather than any T3 Code window.
+
     ; Cannot Send Ctrl-Up Space-Up to T3Code (or to Whispering by ControlSend) so must activate Whispering to send it.
     ; In case the Whispering window is on top of T3 Code, make it transparent.
     WinSetTransparent(20, WhisperingWinTitle)
@@ -158,20 +164,21 @@ WhisperingHandleCtrlSpacePushToTalkForT3Code() {
         KeyWait("Space")
 
         ToolTip("Transcribing... [whispering.ahk:t3code]")
-        WinActivate(T3CodeWinTitle)
+        try WinActivate(windowId) ; If the window has closed, WhisperingPasteTranscript leaves the transcript on the clipboard.
     } finally {
         WinSetTransparent(255, WhisperingWinTitle)
         WinMoveBottom(WhisperingWinTitle)
     }
 
-    WhisperingPasteTranscript(recordingStartTick, "[whispering.ahk:t3code]") ; Do not send enter for push-to-talk (use push-to-talk as an in-line editor)
+    WhisperingPasteTranscript(recordingStartTick, "[whispering.ahk:t3code]", windowId) ; Do not send enter for push-to-talk (use push-to-talk as an in-line editor)
 }
 
 ; Wait for Whispering to copy the transcript to the clipboard, then paste it.
 ; Call it as soon as recording stops. The caller must clear the clipboard before recording stops so ClipWait can detect the transcript.
 ; RecordingStartTick is the A_TickCount when recording started, so the wait grows with the recording length.
 ; Label identifies the handler in tooltips, for example "[whispering.ahk:t3code]".
-WhisperingPasteTranscript(recordingStartTick, label) {
+; WindowId, when given, is the window recording started in; the transcript is only pasted if that window is still active.
+WhisperingPasteTranscript(recordingStartTick, label, windowId := 0) {
     ; Allow 5s plus a quarter of the recording length for compression, upload, and transcription.
     ; ClipWait returns as soon as the transcript arrives, so this only limits how long a failure takes to report.
     recordingSeconds := (A_TickCount - recordingStartTick) / 1000
@@ -180,6 +187,14 @@ WhisperingPasteTranscript(recordingStartTick, label) {
     ToolTip("Transcribing... " label)
     if (!ClipWait(timeoutSeconds, 0)) {
         ToolTip("ERROR: Timed out after " timeoutSeconds "s waiting for transcript " label)
+        WhisperingErrorBeep()
+        Sleep(2000)
+        ToolTip()
+        return
+    }
+
+    if (windowId && !WinActive(windowId)) {
+        ToolTip("Transcript copied but not pasted because the window changed " label)
         WhisperingErrorBeep()
         Sleep(2000)
         ToolTip()
