@@ -29,12 +29,11 @@
 
 global T3CodeWinTitle := "ahk_exe T3 Code \(Beta\)\.exe" ; Match by exe: window titles are "<project> / <thread>" without the app name.
 global WhisperingWinTitle := "ahk_exe whispering.exe"
-global WhisperingT3CodeBusy := false ; True while a T3 Code handler is recording or waiting for its transcript.
 
 ; In AHK, ^Space and ~^Space are technically different hotkeys, so the passthrough
 ; version must be explicitly disabled while T3 Code or Whispering is active or both handlers can run.
 #HotIf WinActive(T3CodeWinTitle)
-^Space:: WhisperingRunExclusiveForT3Code(WhisperingHandleCtrlSpacePushToTalkForT3Code) ; Do not allow hotkey passthrough as releasing Ctrl-Space in T3Code does nothing so Whispering cannot know when push-to-talk stops.
+^Space:: WhisperingHandleCtrlSpacePushToTalkForT3Code() ; Do not allow hotkey passthrough as releasing Ctrl-Space in T3Code does nothing so Whispering cannot know when push-to-talk stops.
 #HotIf !WinActive(T3CodeWinTitle) && !WinActive(WhisperingWinTitle)
 ~^Space:: WhisperingHandleCtrlSpacePushToTalk() ; Allow hotkey passthrough (~) for Whispering to detect hotkey.
 #HotIf
@@ -69,68 +68,6 @@ WhisperingHandleCtrlShiftSpaceToggleTalk() {
     KeyWait("Space", "D")
 
     WhisperingPasteTranscript(recordingStartTick, "[whispering.ahk]") ; Do not send enter for toggle to talk (review the transcript before sending)
-}
-
-; Use the mouse Forward button as a Whispering Toggle hotkey in T3 Code, with the same tooltip, error sound, and reliable pasting.
-; Whispering cannot see the mouse button, so send its Ctrl-Shift-Space Toggle recording shortcut to start and stop recording.
-; Assumes Whispering has: Ctrl-Shift-Space as Toggle recording, Copy transcript to clipboard, and `disabled Paste transcript at cursor`
-WhisperingHandleMouseForwardToggleTalkForT3Code() {
-    if (!WinExist(WhisperingWinTitle)) {
-        Tooltip("ERROR: Whispering is not running so start it and try again.")
-        WhisperingErrorBeep()
-        Sleep(2000)
-        Tooltip()
-        return
-    }
-
-    windowId := WinExist("A")
-    recordingStartTick := A_TickCount
-    Send("^+{Space}") ; Start recording. The ~^+Space hotkey ignores this because the script sent it.
-
-    ; Wait for the Forward button to release to detect when it is pressed again.
-    KeyWait("XButton2")
-
-    ; Wait for Whispering to be ready; the Listening tooltip is the cue to start talking.
-    ; Use a timed wait instead of Sleep so a quick second press still stops recording.
-    if (!KeyWait("XButton2", "D T0.25")) {
-        ToolTip("Listening... (Mouse Forward to stop) [whispering.ahk:t3code]")
-        KeyWait("XButton2", "D")
-    }
-
-    A_Clipboard := "" ; Clear clipboard just before stopping so ClipWait cannot pick up anything copied while recording.
-    Send("^+{Space}") ; Stop recording
-
-    WhisperingPasteTranscript(recordingStartTick, "[whispering.ahk:t3code]", windowId) ; Do not send enter for toggle to talk (review the transcript before sending)
-}
-
-; Use the mouse Back button as push-to-talk in T3 Code, with the same tooltip, error sound, and reliable pasting.
-; Whispering cannot see the mouse button, so send its Ctrl-Shift-Space Toggle recording shortcut on press and again on release.
-; Assumes Whispering has: Ctrl-Shift-Space as Toggle recording, Copy transcript to clipboard, and `disabled Paste transcript at cursor`
-WhisperingHandleMouseBackHoldToTalkForT3Code() {
-    if (!WinExist(WhisperingWinTitle)) {
-        Tooltip("ERROR: Whispering is not running so start it and try again.")
-        WhisperingErrorBeep()
-        Sleep(2000)
-        KeyWait("XButton1")
-        Tooltip()
-        return
-    }
-
-    windowId := WinExist("A")
-    recordingStartTick := A_TickCount
-    Send("^+{Space}") ; Start recording. The ~^+Space hotkey ignores this because the script sent it.
-
-    ; Wait for Whispering to be ready; the Listening tooltip is the cue to start talking.
-    ; Use a timed wait instead of Sleep so a quick release still stops recording straight away.
-    if (!KeyWait("XButton1", "T0.25")) {
-        ToolTip("Listening... (Release Mouse Back to stop) [whispering.ahk:t3code]")
-        KeyWait("XButton1")
-    }
-
-    A_Clipboard := "" ; Clear clipboard just before stopping so ClipWait cannot pick up anything copied while recording.
-    Send("^+{Space}") ; Stop recording
-
-    WhisperingPasteTranscript(recordingStartTick, "[whispering.ahk:t3code]", windowId) ; Do not send enter for push-to-talk (review the transcript before sending)
 }
 
 ; Enhance the Whispering Push-to-talk hotkey by adding tooltip, error sounds, and reliable pasting.
@@ -200,23 +137,6 @@ WhisperingHandleCtrlSpacePushToTalkForT3Code() {
     }
 
     WhisperingPasteTranscript(recordingStartTick, "[whispering.ahk:t3code]", windowId) ; Do not send enter for push-to-talk (use push-to-talk as an in-line editor)
-}
-
-; Run a T3 Code Whispering handler unless another one is still recording or waiting for its transcript.
-; #MaxThreadsPerHotkey only stops the same hotkey from overlapping; a different hotkey would interrupt the
-; running handler and send extra start or stop shortcuts, so Whispering would no longer be recording when expected.
-WhisperingRunExclusiveForT3Code(handler) {
-    global WhisperingT3CodeBusy
-    if (WhisperingT3CodeBusy) {
-        return
-    }
-
-    WhisperingT3CodeBusy := true
-    try {
-        handler()
-    } finally {
-        WhisperingT3CodeBusy := false
-    }
 }
 
 ; Wait for Whispering to copy the transcript to the clipboard, then paste it.
