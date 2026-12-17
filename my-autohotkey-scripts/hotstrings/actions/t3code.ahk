@@ -1,4 +1,4 @@
-#HotIf WinActive("T3 Code")
+#HotIf WinActive("ahk_exe T3 Code \(Beta\)\.exe") ; Match by exe: window titles are "<project> / <thread>" without the app name.
 :*cx?:;sidebar;:: T3CodeShowCollaspeSideBarButton()
 #HotIf
 
