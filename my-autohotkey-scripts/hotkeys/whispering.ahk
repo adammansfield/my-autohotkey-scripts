@@ -67,20 +67,7 @@ WhisperingHandleCtrlShiftSpaceToggleTalk() {
     KeyWait("Shift", "D")
     KeyWait("Space", "D")
 
-    ToolTip("Transcribing... [whispering.ahk]")
-    if (!ClipWait(10, 0)) {
-        ToolTip("ERROR: Timed out waiting for transcript [whispering.ahk]")
-        WhisperingErrorBeep()
-        Sleep(2000)
-        ToolTip()
-        return
-    }
-
-    ToolTip("Transcribed [whispering.ahk] ")
-    Send("^v") ; Whispering `Paste transcript at cursor` does not work in some programs.
-    ;Send("{Enter}") ; Do not send enter for toggle to talk (review the transcript before sending)
-    Sleep(1000)
-    ToolTip()
+    WhisperingPasteTranscript(10, "[whispering.ahk]") ; Do not send enter for toggle to talk (review the transcript before sending)
 }
 
 ; Use the mouse Forward button as a Whispering Toggle hotkey in T3 Code, with the same tooltip, error sound, and reliable pasting.
@@ -107,20 +94,7 @@ WhisperingHandleMouseForwardToggleTalkForT3Code() {
     KeyWait("XButton2", "D")
     Send("^+{Space}") ; Stop recording
 
-    ToolTip("Transcribing... [whispering.ahk:t3code]")
-    if (!ClipWait(10, 0)) {
-        ToolTip("ERROR: Timed out waiting for transcript [whispering.ahk:t3code]")
-        WhisperingErrorBeep()
-        Sleep(2000)
-        ToolTip()
-        return
-    }
-
-    ToolTip("Transcribed [whispering.ahk:t3code] ")
-    Send("^v") ; Whispering `Paste transcript at cursor` does not work in T3 Code.
-    ;Send("{Enter}") ; Do not send enter for toggle to talk (review the transcript before sending)
-    Sleep(1000)
-    ToolTip()
+    WhisperingPasteTranscript(10, "[whispering.ahk:t3code]") ; Do not send enter for toggle to talk (review the transcript before sending)
 }
 
 ; Enhance the Whispering Push-to-talk hotkey by adding tooltip, error sounds, and reliable pasting.
@@ -145,20 +119,7 @@ WhisperingHandleCtrlSpacePushToTalk() {
     KeyWait("Ctrl")
     KeyWait("Space")
 
-    ToolTip("Transcribing... [whispering.ahk]")
-    if (!ClipWait(5, 0)) {
-        ToolTip("ERROR: Timed out waiting for transcript... [whispering.ahk]")
-        WhisperingErrorBeep()
-        Sleep(2000)
-        ToolTip()
-        return
-    }
-
-    ToolTip("Transcribed [whispering.ahk] ")
-    Send("^v") ; Whispering `Paste transcript at cursor` does not work in some programs.
-    ;Send("{Enter}") ; Do not send enter for push-to-talk (use push-to-talk as an in-line editor)
-    Sleep(1000)
-    ToolTip()
+    WhisperingPasteTranscript(5, "[whispering.ahk]") ; Do not send enter for push-to-talk (use push-to-talk as an in-line editor)
 }
 
 ; Handle the entire push-to-talk start, stop, and pasting of the transcription into T3 Code for Whispering.
@@ -198,17 +159,24 @@ WhisperingHandleCtrlSpacePushToTalkForT3Code() {
         WinMoveBottom(WhisperingWinTitle)
     }
 
-    if (!ClipWait(5, 0)) {
-        ToolTip("ERROR: Timed out waiting for transcript... [whispering.ahk:t3code]")
+    WhisperingPasteTranscript(5, "[whispering.ahk:t3code]") ; Do not send enter for push-to-talk (use push-to-talk as an in-line editor)
+}
+
+; Wait for Whispering to copy the transcript to the clipboard, then paste it.
+; The caller must clear the clipboard before recording stops so ClipWait can detect the transcript.
+; Label identifies the handler in tooltips, for example "[whispering.ahk:t3code]".
+WhisperingPasteTranscript(timeoutSeconds, label) {
+    ToolTip("Transcribing... " label)
+    if (!ClipWait(timeoutSeconds, 0)) {
+        ToolTip("ERROR: Timed out waiting for transcript " label)
         WhisperingErrorBeep()
         Sleep(2000)
         ToolTip()
         return
     }
 
-    ToolTip("Transcribed [whispering.ahk:t3code] ")
-    Send("^v") ; Whispering `Paste transcript at cursor` does not work in T3 Code.
-    ;Send("{Enter}") ; Do not send enter for push-to-talk (use push-to-talk as an in-line editor)
+    ToolTip("Transcribed " label " ")
+    Send("^v") ; Whispering `Paste transcript at cursor` does not work in some programs, including T3 Code.
     Sleep(1000)
     ToolTip()
 }
