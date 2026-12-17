@@ -54,6 +54,8 @@ WhisperingHandleCtrlShiftSpaceToggleTalk() {
         return
     }
 
+    recordingStartTick := A_TickCount ; Whispering starts recording when it sees this Ctrl-Shift-Space press.
+
     ; Wait for Ctrl-Shift-Space to release to detect when it in pressed again.
     KeyWait("Ctrl")
     KeyWait("Shift")
@@ -67,7 +69,7 @@ WhisperingHandleCtrlShiftSpaceToggleTalk() {
     KeyWait("Shift", "D")
     KeyWait("Space", "D")
 
-    WhisperingPasteTranscript(10, "[whispering.ahk]") ; Do not send enter for toggle to talk (review the transcript before sending)
+    WhisperingPasteTranscript(recordingStartTick, "[whispering.ahk]") ; Do not send enter for toggle to talk (review the transcript before sending)
 }
 
 ; Use the mouse Forward button as a Whispering Toggle hotkey in T3 Code, with the same tooltip, error sound, and reliable pasting.
@@ -82,6 +84,7 @@ WhisperingHandleMouseForwardToggleTalkForT3Code() {
         return
     }
 
+    recordingStartTick := A_TickCount
     Send("^+{Space}") ; Start recording. The ~^+Space hotkey ignores this because the script sent it.
 
     ; Wait for the Forward button to release to detect when it is pressed again.
@@ -94,7 +97,7 @@ WhisperingHandleMouseForwardToggleTalkForT3Code() {
     KeyWait("XButton2", "D")
     Send("^+{Space}") ; Stop recording
 
-    WhisperingPasteTranscript(10, "[whispering.ahk:t3code]") ; Do not send enter for toggle to talk (review the transcript before sending)
+    WhisperingPasteTranscript(recordingStartTick, "[whispering.ahk:t3code]") ; Do not send enter for toggle to talk (review the transcript before sending)
 }
 
 ; Enhance the Whispering Push-to-talk hotkey by adding tooltip, error sounds, and reliable pasting.
@@ -112,6 +115,7 @@ WhisperingHandleCtrlSpacePushToTalk() {
         return
     }
 
+    recordingStartTick := A_TickCount ; Whispering starts recording when it sees this Ctrl-Space press.
     A_Clipboard := "" ; Clear clipboard so we can use ClipWait to wait for data to appear.
     Sleep(250) ; Wait for Whispering to be ready; the Listening tooltip is the cue to start talking.
 
@@ -119,7 +123,7 @@ WhisperingHandleCtrlSpacePushToTalk() {
     KeyWait("Ctrl")
     KeyWait("Space")
 
-    WhisperingPasteTranscript(5, "[whispering.ahk]") ; Do not send enter for push-to-talk (use push-to-talk as an in-line editor)
+    WhisperingPasteTranscript(recordingStartTick, "[whispering.ahk]") ; Do not send enter for push-to-talk (use push-to-talk as an in-line editor)
 }
 
 ; Handle the entire push-to-talk start, stop, and pasting of the transcription into T3 Code for Whispering.
@@ -143,6 +147,7 @@ WhisperingHandleCtrlSpacePushToTalkForT3Code() {
     WinSetTransparent(20, WhisperingWinTitle)
     try {
         WinActivate(WhisperingWinTitle)
+        recordingStartTick := A_TickCount
         Send("{Ctrl Down}{Space Down}") ; Send Ctrl-Space down to the Whispering window
 
         A_Clipboard := "" ; Clear clipboard so we can use ClipWait to wait for data to appear.
@@ -159,16 +164,22 @@ WhisperingHandleCtrlSpacePushToTalkForT3Code() {
         WinMoveBottom(WhisperingWinTitle)
     }
 
-    WhisperingPasteTranscript(5, "[whispering.ahk:t3code]") ; Do not send enter for push-to-talk (use push-to-talk as an in-line editor)
+    WhisperingPasteTranscript(recordingStartTick, "[whispering.ahk:t3code]") ; Do not send enter for push-to-talk (use push-to-talk as an in-line editor)
 }
 
 ; Wait for Whispering to copy the transcript to the clipboard, then paste it.
-; The caller must clear the clipboard before recording stops so ClipWait can detect the transcript.
+; Call it as soon as recording stops. The caller must clear the clipboard before recording stops so ClipWait can detect the transcript.
+; RecordingStartTick is the A_TickCount when recording started, so the wait grows with the recording length.
 ; Label identifies the handler in tooltips, for example "[whispering.ahk:t3code]".
-WhisperingPasteTranscript(timeoutSeconds, label) {
+WhisperingPasteTranscript(recordingStartTick, label) {
+    ; Allow 5s plus a quarter of the recording length for compression, upload, and transcription.
+    ; ClipWait returns as soon as the transcript arrives, so this only limits how long a failure takes to report.
+    recordingSeconds := (A_TickCount - recordingStartTick) / 1000
+    timeoutSeconds := 5 + Ceil(recordingSeconds / 4)
+
     ToolTip("Transcribing... " label)
     if (!ClipWait(timeoutSeconds, 0)) {
-        ToolTip("ERROR: Timed out waiting for transcript " label)
+        ToolTip("ERROR: Timed out after " timeoutSeconds "s waiting for transcript " label)
         WhisperingErrorBeep()
         Sleep(2000)
         ToolTip()
