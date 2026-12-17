@@ -35,8 +35,6 @@ global WhisperingT3CodeBusy := false ; True while a T3 Code handler is recording
 ; version must be explicitly disabled while T3 Code or Whispering is active or both handlers can run.
 #HotIf WinActive(T3CodeWinTitle)
 ^Space:: WhisperingRunExclusiveForT3Code(WhisperingHandleCtrlSpacePushToTalkForT3Code) ; Do not allow hotkey passthrough as releasing Ctrl-Space in T3Code does nothing so Whispering cannot know when push-to-talk stops.
-XButton2:: WhisperingRunExclusiveForT3Code(WhisperingHandleMouseForwardToggleTalkForT3Code) ; Do not allow passthrough so T3 Code does not navigate forward.
-XButton1:: WhisperingRunExclusiveForT3Code(WhisperingHandleMouseBackHoldToTalkForT3Code) ; Do not allow passthrough so T3 Code does not navigate back.
 #HotIf !WinActive(T3CodeWinTitle) && !WinActive(WhisperingWinTitle)
 ~^Space:: WhisperingHandleCtrlSpacePushToTalk() ; Allow hotkey passthrough (~) for Whispering to detect hotkey.
 #HotIf
